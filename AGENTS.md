@@ -19,7 +19,7 @@ The core output is the `create-skill-autoresearch` factory skill, which orchestr
   documentation-writer/         # Diataxis documentation generation (vendored)
   llm-council/                  # Multi-agent planning with consensus (vendored)
   writing-for-agents/           # Skill-writing craft (vendored)
-  tribunal/                     # Phase 5 verification when delegated (vendored)
+  tribunal/                     # Optional review of a shipped skill (vendored)
   design-taste-frontend/        # Anti-slop frontend/UI skill (vendored)
 
 builds/                         # Skills the harness PRODUCES (gitignored; one folder per build)
@@ -51,7 +51,7 @@ docs/
 | `documentation-writer` | Diataxis-guided documentation generation |
 | `llm-council` | Multi-agent planning with anonymized judging |
 | `writing-for-agents` | Skill-writing craft: leading words, information hierarchy, pruning; the factory's craft passes |
-| `tribunal` | Doer → verifier-panel → consensus verification; the factory delegates Phase 5 to it when present |
+| `tribunal` | Doer → verifier-panel → consensus verification; can review a shipped skill; the factory's verdict comes from its inline panel |
 | `design-taste-frontend` | Anti-slop frontend/UI design for landing pages and redesigns |
 
 ## Setup

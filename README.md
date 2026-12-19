@@ -180,7 +180,7 @@ independent subagent panel with evidence-based consensus (≈ 0.84 vs a 0.80 tar
   autoresearch/ production-grade/   #   companion skills (vendored — see Provenance)
   premortem/ handoff/ llm-council/  #   ...
   skill-creator/ writing-for-agents/ #   authoring + craft layers the factory delegates to
-  tribunal/                         #   Phase 5 verification, when delegated
+  tribunal/                         #   optional review of a shipped skill
   documentation-writer/ design-taste-frontend/
 
 builds/                             # The skills this harness PRODUCES (gitignored; your work)
