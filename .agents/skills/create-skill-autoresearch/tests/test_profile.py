@@ -149,6 +149,15 @@ class LiteRescoreTest(test_metric_first.MetricFirstFixture):
         self.assertEqual(self.runs(), 3, "nothing re-ran")
         self.assertIn("ALREADY SCORED", self.run_script("rescore.py", CSA_PROFILE="full").stdout, "full: unchanged")
 
+    def test_changed_evaluation_inputs_score_the_same_commit_again(self) -> None:
+        self.assertIn("RESCORED", self.run_script("rescore.py", CSA_PROFILE="lite").stdout)
+        evaluate = self.ws / "work" / "evaluation" / "evaluate.sh"
+        evaluate.write_text(evaluate.read_text() + "\n# split fixed after the gate\n")
+        out = self.run_script("rescore.py", CSA_PROFILE="lite")
+        self.assertIn("RESCORED", out.stdout, out.stdout + out.stderr)
+        self.assertEqual(self.runs(), 6, "the new fingerprint scored once more")
+        self.assertIn("RESCORE REFUSED", self.run_script("rescore.py", CSA_PROFILE="lite").stdout)
+
     def test_a_failed_rescore_is_not_retried_on_the_same_commit(self) -> None:
         (self.ws / "judge-down").write_text("")
         self.assertIn("CANNOT RESCORE", self.run_script("rescore.py", CSA_PROFILE="lite").stdout)
