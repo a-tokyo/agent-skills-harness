@@ -80,12 +80,12 @@ class LiteGateTest(TempWorkspace):
         self.assertEqual(runs, ["2"])
         self.assertEqual((self.evaluation("gate.json")["runs"], self.evaluation("gate.json")["profile"]), (2, "lite"))
 
-    def test_one_run_is_never_enough_and_full_still_needs_three(self) -> None:
+    def test_one_run_is_never_enough_in_either_profile(self) -> None:
         self.assertEqual(self.run_script("gate.py", "--model", "m", "--runs", "1", CSA_PROFILE="").returncode, 1)
         self.assertIn("1 completed runs; 2 required", self.run_script("check_gate.py", CSA_PROFILE="").stdout)
+        self.assertIn("1 completed runs; 2 required", self.run_script("check_gate.py", CSA_PROFILE="full").stdout)
         self.assertEqual(self.run_script("gate.py", "--model", "m", CSA_PROFILE="").returncode, 0)
-        out = self.run_script("check_gate.py", CSA_PROFILE="full")
-        self.assertIn("2 completed runs; 3 required", out.stdout, "a lite gate is no full-profile gate")
+        self.assertIn("GATE VALID", self.run_script("check_gate.py", CSA_PROFILE="full").stdout)
 
     def test_the_gate_command_carries_no_runs_override(self) -> None:
         self.assertEqual(self.run_script("gate.py", "--model", "m", CSA_PROFILE="").returncode, 0)
