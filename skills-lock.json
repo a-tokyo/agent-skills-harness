@@ -47,7 +47,7 @@
       "source": "a-tokyo/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/tribunal/SKILL.md",
-      "computedHash": "97136b965b74045123b10f2742c402855a3c95ad6e49e9732bd03e0139f485c7"
+      "computedHash": "db2fa5e5f041311075de99a9d05e78cc949fada7448a4fb5bec79f27424da7cf"
     },
     "writing-great-skills": {
       "source": "mattpocock/skills",
