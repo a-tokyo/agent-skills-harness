@@ -35,10 +35,11 @@ input as the user message, then compare the LLM's output to the gold standard re
 # 6. Sends output + reference to an LLM judge for subjective dimensions → emit METRIC lines
 # 7. Computes and emits METRIC overall_score=<weighted_average>
 #
-# Requirements: JUDGE_API_BASE, JUDGE_API_KEY, JUDGE_MODEL env vars for LLM steps.
-# Optional: EXECUTOR_MODEL to run the skill-under-test on a *different* model from the
-# judge (recommended: a different model family, as for the panel).
-# Fallback: deterministic-only scoring if no LLM API configured
+# Requirements: the host's headless CLI, signed in (hosts.md). EXECUTOR_MODEL picks the model that runs the skill;
+# JUDGE_MODEL the judge (a different model family from the builder where the host offers one).
+# An SDK or OpenAI-compatible API replaces the CLI only when the user configures one: it receives the skill and the
+# case input, nothing else, and its key stays in the environment.
+# Fallback: deterministic-only scoring when no model is available
 
 set -euo pipefail
 
@@ -119,23 +120,12 @@ SKILL="output/<skill-name>/SKILL.md"
 INPUT=$(cat "$TEST_CASE")
 REFERENCE=$(cat "$(dirname "$TEST_CASE")/$(basename "$TEST_CASE" .md | sed 's/input/output/').md")
 
-# Step 3-4: Invoke skill via LLM API (curl to OpenAI-compatible endpoint).
-# Build the JSON body with a real encoder -- never string-interpolate file contents into
-# JSON (quotes/newlines in the skill or the input would otherwise produce invalid JSON).
-REQUEST=$(SKILL_PATH="$SKILL" USER_INPUT="$INPUT" MODEL="${EXECUTOR_MODEL:-$JUDGE_MODEL}" python3 -c '
-import json, os
-print(json.dumps({
-    "model": os.environ["MODEL"],
-    "messages": [
-        {"role": "system", "content": open(os.environ["SKILL_PATH"]).read()},
-        {"role": "user", "content": os.environ["USER_INPUT"]},
-    ],
-}))')
-SKILL_OUTPUT=$(curl -s "${JUDGE_API_BASE}/chat/completions" \
-  -H "Authorization: Bearer $JUDGE_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d "$REQUEST" \
-  | python3 -c "import json,sys; print(json.load(sys.stdin)['choices'][0]['message']['content'])")
+# Step 3-4: Run the skill on the host's headless CLI (Claude Code shown). The text-only flags give the call the
+# skill and the input and nothing else: no tools, no host settings, no MCP servers. The skill goes in as the system
+# prompt and the case as stdin, so no file content is interpolated into a command line or a JSON body.
+SKILL_OUTPUT=$(claude -p --model "${EXECUTOR_MODEL:-claude-haiku-5-5}" --tools "" --disable-slash-commands \
+  --setting-sources "" --strict-mcp-config --exclude-dynamic-system-prompt-sections \
+  --system-prompt "$(cat "$SKILL")" < "$TEST_CASE")
 
 # Step 5: Deterministic checks → METRIC lines
 # Step 6: LLM-as-judge on subjective dimensions → METRIC lines

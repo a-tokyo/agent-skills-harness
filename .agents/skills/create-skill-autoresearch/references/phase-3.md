@@ -51,9 +51,9 @@ Write the draft to `output/<skill-name>/SKILL.md` (`references/`, `scripts/` bes
 Record the split in `work/evaluation/data-split.yaml` first (phase-4.md 4.2). Then write `work/evaluation/evaluate.sh`:
 1. No argument: scores every case in the `training` list and emits the mean (the Phase 4 metric command); a case
    path: scores that case.
-2. Runs the skill on the case input: an LLM call (`curl` to an OpenAI-compatible API, an SDK, or the host's headless
-   CLI) with SKILL.md as the system prompt and the input as the user message. Build request JSON with an encoder,
-   never by string interpolation. A Claude Code text-only call (this, a single-call arm, a judge) adds `--tools ""
+2. Runs the skill on the case input: the host's headless CLI (an API only if the user sets one up) with
+   SKILL.md as the system prompt and the input as the user message, and sends nothing else. Build request JSON with an
+   encoder, never by string interpolation. A Claude Code text-only call (this, a single-call arm, a judge) adds `--tools ""
    --disable-slash-commands --setting-sources "" --strict-mcp-config --exclude-dynamic-system-prompt-sections`.
 3. Compares the output to the gold reference: an answer-key scorer where checkable, else an LLM judge.
 4. Emits `METRIC <dimension>=<score>` lines, then `METRIC overall_score=<weighted average>`.

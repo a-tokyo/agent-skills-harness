@@ -278,7 +278,7 @@ check depth "Autoresearch contract handles baseline failure" $(ar_has -i "baseli
 
 # Does factory explain how evaluate.sh runs the skill? (the critical invocation gap)
 dim_depth_max=$((dim_depth_max + 1))
-check depth "Factory evaluate.sh shows LLM invocation mechanism" $(factory_has "curl\|API.*call\|sdk\|programmatic")
+check depth "Factory evaluate.sh shows LLM invocation mechanism" $(factory_has "curl\|API.*call\|sdk\|programmatic\|headless CLI\|claude -p")
 
 # Does autoresearch explain what to do when metric variance is high?
 dim_depth_max=$((dim_depth_max + 1))

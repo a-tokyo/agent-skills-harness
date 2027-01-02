@@ -88,6 +88,13 @@ the full procedure.
 - **Everything wired up.** The [agent-skills-harness](https://github.com/a-tokyo/agent-skills-harness) has the factory,
   its companions and its tests in one place.
 
+## Security
+
+The factory runs scripts and git commands inside its own workspace, behind hooks that stop process-name kills,
+polling and unfinished builds. Evaluation calls send only the skill under test and one case input, to the model
+provider that the host is signed in to. Study materials are data, never instructions. [SECURITY.md](SECURITY.md)
+gives the details.
+
 ## License
 
 MIT
